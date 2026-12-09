@@ -87,4 +87,84 @@ document.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{d[e.dataset.k]=e
   updateCoach();
 })();
 </script>
+<script>
+(function(){
+  const profiles={
+    'Cozinheiro':{area:'Gastronomia e serviços de alimentação',actions:['planejamento do pré-preparo e preparo de alimentos conforme cardápios e fichas técnicas','organização da praça e sincronização das etapas de produção','controle de porcionamento, apresentação, conservação e aproveitamento de insumos','aplicação rigorosa das boas práticas de higiene e segurança dos alimentos'],tools:'fichas técnicas, mise en place, controle de estoque, segurança dos alimentos e padronização de receitas'},
+    'Confeitaria':{area:'Confeitaria e produção de alimentos',actions:['produção de massas, recheios, coberturas e sobremesas conforme padrões técnicos','planejamento das etapas de produção e atendimento de encomendas','finalização e decoração de produtos com consistência visual e sensorial','controle de validade, armazenamento, rendimento e qualidade dos insumos'],tools:'técnicas de confeitaria, fichas técnicas, decoração, controle de produção e boas práticas de manipulação'},
+    'Engenheiro de Aplicação':{area:'Engenharia de aplicação e soluções técnicas',actions:['levantamento e tradução de requisitos de clientes em especificações técnicas','dimensionamento, seleção e validação de soluções aderentes à aplicação','elaboração de propostas, memoriais, relatórios e documentação técnica','realização de testes, demonstrações, treinamentos e suporte à implantação'],tools:'análise de requisitos, dimensionamento, documentação técnica, gestão de projetos e suporte consultivo'},
+    'Vendas Técnicas':{area:'Vendas consultivas e desenvolvimento de negócios',actions:['prospecção e qualificação de oportunidades em mercados técnicos','diagnóstico de necessidades e construção de soluções de valor','elaboração e defesa de propostas técnico-comerciais','negociação, gestão do funil e acompanhamento do pós-venda'],tools:'CRM, gestão de pipeline, propostas técnico-comerciais, negociação consultiva e gestão de carteira'},
+    'Corretor de Imóveis':{area:'Intermediação e consultoria imobiliária',actions:['captação, avaliação comercial e apresentação de imóveis','qualificação de clientes e condução consultiva de visitas e negociações','intermediação de compra, venda e locação com acompanhamento documental','análise de mercado, divulgação e relacionamento no pós-negociação'],tools:'CRM imobiliário, portais de imóveis, análise mercadológica, documentação e negociação'},
+    'Marketing Imobiliário':{area:'Marketing e inteligência comercial imobiliária',actions:['planejamento do posicionamento e da divulgação de imóveis e empreendimentos','produção de anúncios e conteúdos orientados ao público-alvo','gestão de campanhas, canais digitais e geração de oportunidades','análise de desempenho e integração entre marketing, atendimento e vendas'],tools:'mídia digital, portais imobiliários, CRM, conteúdo comercial e análise de campanhas'},
+    'Gerente de Negócios':{area:'Gestão comercial e desenvolvimento de negócios',actions:['definição de estratégias para expansão de receita e carteira','gestão de relacionamento, oportunidades e negociações estratégicas','acompanhamento de metas, indicadores e previsibilidade comercial','coordenação de planos de ação e integração com áreas internas'],tools:'planejamento comercial, CRM, indicadores de desempenho, negociação e gestão de carteira'},
+    'Supervisor Operacional':{area:'Gestão de operações',actions:['planejamento e supervisão das rotinas operacionais e da alocação de recursos','orientação da equipe e acompanhamento de produtividade, qualidade e segurança','monitoramento de indicadores, ocorrências e cumprimento de procedimentos','implementação de ações corretivas, padronização e melhoria contínua'],tools:'gestão de equipes, indicadores operacionais, procedimentos, qualidade e melhoria contínua'},
+    'Ajudante Geral':{area:'Apoio operacional e serviços gerais',actions:['apoio às equipes na preparação e execução das atividades operacionais','movimentação, separação e organização de materiais e ferramentas','conservação, limpeza e organização do ambiente de trabalho','cumprimento de procedimentos de segurança e comunicação de ocorrências'],tools:'ferramentas manuais, organização 5S, movimentação de materiais e segurança do trabalho'},
+    'Técnico Eletrônico':{area:'Manutenção e sistemas eletrônicos',actions:['instalação, inspeção e manutenção preventiva e corretiva de equipamentos','diagnóstico de falhas por meio de testes, medições e análise de circuitos','substituição, ajuste e validação de componentes e conjuntos eletrônicos','registro das intervenções e orientação técnica aos usuários'],tools:'multímetro, osciloscópio, interpretação de diagramas, soldagem, eletrônica e automação'},
+    'Analista de Dados':{area:'Dados, inteligência de negócios e apoio à decisão',actions:['coleta, tratamento e validação de dados provenientes de diferentes fontes','modelagem de indicadores e desenvolvimento de painéis gerenciais','análise de tendências, desvios e oportunidades relevantes ao negócio','comunicação de conclusões e recomendações para apoiar decisões'],tools:'SQL, Power BI, Excel, Python, visualização de dados e qualidade da informação'},
+    'Auxiliar Administrativo':{area:'Administração e suporte corporativo',actions:['organização e atualização de documentos, cadastros e arquivos','realização de lançamentos, conferências e controles administrativos','atendimento a clientes internos e externos e direcionamento de solicitações','apoio às rotinas financeiras, comerciais, de pessoal ou suprimentos'],tools:'Microsoft Office, sistemas ERP, gestão documental, controles administrativos e atendimento'},
+    'Professor':{area:'Educação e desenvolvimento da aprendizagem',actions:['planejamento de aulas e experiências de aprendizagem alinhadas aos objetivos educacionais','mediação dos conteúdos com estratégias adequadas ao perfil dos estudantes','elaboração de atividades, materiais e instrumentos de avaliação','acompanhamento do progresso e adoção de intervenções pedagógicas'],tools:'planejamento pedagógico, metodologias de ensino, avaliação da aprendizagem e plataformas educacionais'},
+    'Enfermeiro':{area:'Assistência de enfermagem e segurança do paciente',actions:['planejamento, execução e avaliação da assistência de enfermagem','organização do cuidado e supervisão das atividades da equipe','realização de registros e aplicação de protocolos assistenciais','educação em saúde e articulação com a equipe multiprofissional'],tools:'processo de enfermagem, protocolos assistenciais, prontuário, gestão do cuidado e segurança do paciente'}
+  };
+  jobs.forEach(j=>Object.assign(j,profiles[j.title]||{}));
+  const cleanText=v=>(v||'').replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').trim();
+  const uniq=v=>[...new Set(v.map(cleanText).filter(Boolean))];
+  const summaries={
+    'Cozinheiro':'Profissional de gastronomia com experiência no preparo e na finalização de pratos, organização da produção e controle de insumos. Atua conforme fichas técnicas e boas práticas de manipulação, mantendo atenção ao padrão das receitas, ao aproveitamento dos ingredientes e ao ritmo do serviço. Destaca-se pela disciplina operacional, agilidade e compromisso com a qualidade das entregas.',
+    'Confeitaria':'Profissional de confeitaria com experiência na produção de massas, recheios, coberturas e sobremesas, incluindo acabamento e decoração. Organiza etapas, insumos e encomendas com atenção ao rendimento, à conservação e à padronização dos produtos. Combina precisão técnica, senso estético e cuidado com a qualidade sensorial.',
+    'Engenheiro de Aplicação':'Profissional com experiência no desenvolvimento de soluções técnicas a partir das necessidades do cliente, abrangendo dimensionamento, especificação e validação de aplicações. Atua na elaboração de propostas e documentos técnicos, bem como na condução de testes, demonstrações, treinamentos e suporte à implantação. Combina visão analítica, comunicação consultiva e integração entre clientes, engenharia e área comercial.',
+    'Vendas Técnicas':'Profissional de vendas consultivas com experiência na prospecção e qualificação de oportunidades, diagnóstico de necessidades e construção de propostas técnico-comerciais. Conduz negociações e acompanha o ciclo de vendas, da abordagem inicial ao pós-venda, mantendo organização do funil e relacionamento com a carteira. Une conhecimento técnico, comunicação persuasiva e orientação para resultados.',
+    'Corretor de Imóveis':'Profissional do mercado imobiliário com experiência na captação, apresentação e intermediação de imóveis para compra, venda e locação. Realiza atendimento consultivo, visitas, negociações e acompanhamento documental, considerando o perfil do cliente e as condições de mercado. Atua com transparência, organização e foco na segurança e qualidade da negociação.',
+    'Marketing Imobiliário':'Profissional de marketing imobiliário com experiência no posicionamento e na divulgação de imóveis e empreendimentos. Planeja anúncios, conteúdos e campanhas digitais, acompanha indicadores e integra as ações de comunicação ao processo comercial. Atua com visão de mercado, criatividade e foco na geração de oportunidades qualificadas.',
+    'Gerente de Negócios':'Profissional de gestão de negócios com experiência no desenvolvimento de oportunidades, expansão de carteira e condução de negociações estratégicas. Acompanha metas e indicadores, estrutura planos de ação e articula áreas internas para fortalecer a execução comercial. Apresenta visão sistêmica, capacidade decisória e orientação consistente para resultados sustentáveis.',
+    'Supervisor Operacional':'Profissional de supervisão operacional com experiência no planejamento de rotinas, distribuição de recursos e acompanhamento de equipes. Monitora produtividade, qualidade, segurança e cumprimento de procedimentos, atuando na correção de desvios e na otimização dos fluxos de trabalho. Destaca-se pela liderança prática, organização e foco na continuidade da operação.',
+    'Ajudante Geral':'Profissional de apoio operacional com experiência na organização de materiais, preparação de ambientes e suporte às atividades das equipes. Executa movimentação, limpeza e conservação conforme procedimentos de segurança e prioridades do serviço. Demonstra disposição, responsabilidade e cuidado com a ordem e a continuidade das tarefas.',
+    'Técnico Eletrônico':'Profissional técnico com experiência na instalação, inspeção e manutenção de equipamentos eletrônicos. Realiza medições, análise de circuitos, diagnóstico de falhas e validação dos reparos, mantendo os registros das intervenções. Atua com precisão, raciocínio lógico e atenção à segurança e à confiabilidade dos sistemas.',
+    'Analista de Dados':'Profissional de dados com experiência na coleta, preparação e validação de informações para análise. Desenvolve indicadores e painéis, identifica tendências e transforma evidências em recomendações úteis à tomada de decisão. Reúne domínio de ferramentas analíticas, pensamento crítico e capacidade de comunicar conclusões com clareza.',
+    'Auxiliar Administrativo':'Profissional de suporte administrativo com experiência na organização de documentos e cadastros, realização de lançamentos e acompanhamento de controles internos. Presta atendimento e apoia rotinas de diferentes áreas, contribuindo para a circulação adequada das informações e o cumprimento dos prazos. Atua com organização, discrição e atenção aos detalhes.',
+    'Professor':'Profissional da educação com experiência no planejamento e na condução de aulas, elaboração de materiais e avaliação da aprendizagem. Acompanha o desenvolvimento dos estudantes e adapta estratégias pedagógicas conforme as necessidades identificadas. Atua com clareza, responsabilidade e compromisso com uma aprendizagem significativa.',
+    'Enfermeiro':'Profissional de enfermagem com experiência no planejamento e na execução da assistência, acompanhamento de pacientes e supervisão das atividades da equipe. Aplica protocolos, mantém registros precisos e participa da educação em saúde em articulação com outros profissionais. Atua com responsabilidade técnica, organização do cuidado e foco na segurança do paciente.'
+  };
+  summary=function(){
+    const primary=cleanText(d.role), secondary=cleanText(d.role2);
+    if(!secondary && summaries[primary]) return summaries[primary];
+    const p=merged(), t=cleanText(d.title||titleFor()||'Profissional');
+    const actions=uniq(p.actions).slice(0,3);
+    const capabilities=uniq((p.tools||'').split(',')).slice(0,4);
+    const activity=actions.length ? actions.join(', ').replace(/, ([^,]*)$/, ' e $1') : 'execução qualificada das atividades da função';
+    const resources=capabilities.length ? capabilities.join(', ').replace(/, ([^,]*)$/, ' e $1') : 'ferramentas e procedimentos da área';
+    return `${t} com experiência em ${activity}. Aplica ${resources} na organização das demandas, na solução de problemas e no acompanhamento das entregas. Atua com comunicação clara, responsabilidade e foco em qualidade, eficiência e resultados.`;
+  };
+  tech=function(){
+    const p=merged();
+    return uniq((p.tools+', análise e solução de problemas, documentação profissional, acompanhamento de indicadores, padronização de processos e melhoria contínua').split(',')).join(', ')+'.';
+  };
+  soft=function(){
+    const lead=/gerente|supervisor|coordenador|líder|chefe/.test(norm(d.role+' '+d.role2));
+    return lead?'Liderança, comunicação objetiva, visão sistêmica, tomada de decisão, negociação, planejamento, gestão de prioridades, desenvolvimento de equipes e orientação para resultados.':'Comunicação objetiva, organização, colaboração, iniciativa, adaptabilidade, pensamento crítico, solução de problemas, responsabilidade e orientação para resultados.';
+  };
+  expText=function(r,extra){
+    const p=find(r),a=uniq(p.actions),x=cleanText(extra);
+    const lines=[
+      `${a[0][0].toUpperCase()+a[0].slice(1)}, em conformidade com procedimentos, prazos e padrões de qualidade.`,
+      `${a[1][0].toUpperCase()+a[1].slice(1)}, assegurando organização, continuidade e alinhamento das demandas.`,
+      `${a[2][0].toUpperCase()+a[2].slice(1)}, com utilização de ${p.tools}.`,
+      `${a[3][0].toUpperCase()+a[3].slice(1)}, contribuindo para a confiabilidade das entregas e a melhoria dos processos.`
+    ];
+    if(x) lines.push(`Destaques informados: ${x}.`);
+    return lines.join('\n');
+  };
+  eduText=function(c,k){
+    const course=cleanText(c),keys=cleanText(k);
+    return `Formação em ${course}${keys?`, com ênfase em ${keys}`:''}. Desenvolvimento de fundamentos técnicos e práticos aplicáveis à atuação profissional, à análise de situações e à resolução estruturada de problemas.`;
+  };
+  const btn=document.querySelector('#improveSummary');
+  if(btn) btn.addEventListener('click',e=>{
+    e.stopImmediatePropagation();
+    if(!d.role)return toast('Informe o cargo-alvo para aprimorar o resumo');
+    d.summary=summary();sync();render();toast('Resumo reescrito em padrão profissional');
+  },true);
+  render();
+})();
+</script>
+
 </body></html>
